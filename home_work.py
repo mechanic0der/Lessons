@@ -1,5 +1,7 @@
 import time
 
+
+from black.nodes import is_async_stmt_or_funcdef
 from fontTools.misc.cython import returns
 from openpyxl.utils import coordinate_to_tuple
 from copy import deepcopy
@@ -581,5 +583,345 @@ def i_dont_know_3(tttttt:str):
     return tttttt.upper()
 
 
+class Book:
+    def __init__(self, title, author, pages):
+        self.title = title
+        self.author = author
+        self.pages = pages
+
+    def info(self):
+        return f"{self.title} | {self.author} | {self.pages} стр."
+
+class Player:
+    def __init__(self, name, level, score):
+        self.name = name
+        self.level = level
+        self.score = score
+
+    def info(self):
+        return f"{self.name} (ур. {self.level}, {self.score} очков)"
+
+
+    def level_up(self):
+        self.level += 1
+
+
+class Thermometer:
+    def __init__(self, celsius):
+        self._celsius = celsius
+
+
+    @property
+    def celsius(self):
+        return self._celsius
+
+
+    @property
+    def fahrenheit(self):
+        return self._celsius * 9 / 5 + 32
+
+
+class User:
+    def __init__(self, first_name, last_name):
+        self.first_name = first_name
+        self.last_name = last_name
+
+    @property
+    def full_name(self):
+        return f"{self.first_name} {self.last_name}"
+
+
+    @property
+    def initials(self):
+        first_initial = self.first_name[0]
+        last_initial = self.last_name[0]
+        return f"{first_initial}.{last_initial}."
+
+    @property
+    def is_valid(self):
+        return bool(self.first_name and self.last_name)
+
+
+class BankAccount:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.balance = balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            print("Сумма пополнения должна быть положительной.")
+            return
+        self.balance += amount
+        print(f"Пополнение: +{amount}. Баланс: {self.balance}")
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            print("Сумма снятия должна быть положительной.")
+            return
+        if amount > self.balance:
+            print(f"Недостаточно средств. Баланс: {self.balance}")
+            return
+        self.balance -= amount
+        print(f"Снятие: -{amount}. Баланс: {self.balance}")
+
+
+class Account:
+    def __init__(self,balance):
+        self.__balance = balance
+
+
+    @property
+    def get_balance(self):
+        return self.__balance
+
+
+    def set_balance(self,b):
+        if b < 0:
+            return "значение отрицательное"
+        else:
+            self.__balance = b
+
+
+
+
+class GameCharacter:
+    game_name = "Python Legends"
+    characters_created = 0
+
+    def __init__(self, name):
+        self.name = name
+        self._health = 100
+        self.__experience = 0
+        self.inventory = []
+        GameCharacter.characters_created += 1
+
+
+    def take_damage(self, damage):
+        if damage > 0:
+            self._health = max(0, self._health - damage)
+
+    def heal(self, amount):
+        if amount > 0:
+            self._health = min(100, self._health + amount)
+
+    def gain_experience(self, amount):
+        if amount > 0:
+            self.__experience += amount
+
+    def add_item(self, item):
+        if item not in self.inventory:
+            self.inventory.append(item)
+
+    def show_info(self):
+        print(f"Имя: {self.name}")
+        print(f"Здоровье: {self._health}")
+        print(f"Опыт: {self.__experience}")
+        print(f"Инвентарь: {self.inventory}")
+
+
+class Pickaxe:
+    def __init__(self, name, durability, enchantment):
+        self.name = name
+        self.durability = durability
+        self.enchantment = enchantment
+
+
+    @property
+    def durability(self):
+        return self.__durability
+
+    @durability.setter
+    def durability(self, value):
+        if not isinstance(value, int):
+            print("Ошибка: прочность должна быть целым числом.")
+            return
+        if 0 <= value <= 1561:
+            self.__durability = value
+        else:
+            print(f"Ошибка: прочность должна быть в диапазоне от 0 до 1561. Текущее значение сохранено.")
+
+    @property
+    def enchantment(self):
+        return self.__enchantment
+
+    @enchantment.setter
+    def enchantment(self, value):
+        if not isinstance(value, int):
+            print("Ошибка: уровень зачарования должен быть целым числом.")
+            return
+        if 0 <= value <= 5:
+            self.__enchantment = value
+        else:
+            print(f"Ошибка: уровень зачарования должен быть в диапазоне от 0 до 5. Текущее значение сохранено.")
+
+
+    def mine(self):
+        if self.__durability == 0:
+            print("Кирка сломана!")
+            return
+        self.__durability -= 1
+
+    def show_info(self):
+        print(f"Название: {self.name}")
+        print(f"Прочность: {self.__durability}")
+        print(f"Уровень зачарования «Эффективность»: {self.__enchantment}")
+
+
+class LegoSet:
+    def __init__(self, name, pieces, built):
+        self.name = name
+        self.pieces = pieces
+        self.built = built
+
+
+    @property
+    def pieces(self):
+        return self.__pieces
+
+    @pieces.setter
+    def pieces(self, value):
+        if not isinstance(value, int):
+            print("Ошибка: количество деталей должно быть целым числом.")
+            return
+        if value <= 0:
+            print("Ошибка: общее количество деталей должно быть больше 0.")
+            return
+
+        if hasattr(self, '_LegoSet__built') and value < self.__built:
+            print(f"Ошибка: нельзя уменьшить общее количество деталей ({value}) ниже уже собранного ({self.__built}).")
+            return
+        self.__pieces = value
+
+    @property
+    def built(self):
+        return self.__built
+
+    @built.setter
+    def built(self, value):
+        if not isinstance(value, int):
+            print("Ошибка: количество собранных деталей должно быть целым числом.")
+            return
+        if value < 0:
+            print("Ошибка: количество собранных деталей не может быть отрицательным.")
+            return
+        if hasattr(self, '_LegoSet__pieces') and value > self.__pieces:
+            print(f"Ошибка: количество собранных деталей ({value}) не может превышать общее количество ({self.__pieces}).")
+            return
+        self.__built = value
+
+    def build(self, amount):
+        if not isinstance(amount, int) or amount < 0:
+            print("Ошибка: количество добавляемых деталей должно быть неотрицательным целым числом.")
+            return
+        new_built = self.__built + amount
+
+        self.built = new_built
+
+    def show_progress(self):
+        if self.__pieces == 0:
+            progress = 0.0
+        else:
+            progress = (self.__built / self.__pieces) * 100
+        print(f"{self.name}: прогресс сборки — {progress:.1f}%")
+
+
+class BrawlAccount:
+    game = "Brawl Stars"
+    number_of_users = 0
+    def __init__(self,name,money):
+        self.name = name
+        BrawlAccount.number_of_users += 1
+        self.__money = money
+
+
+    @property
+    def ysdfyh(self):
+        return self.__money
+
+
+    def get_balance(self,m):
+        if m < 0:
+            print("нельзя класть отрицательное значение")
+            return" "
+        if not isinstance(m,int):
+            print("добавлять можно только цифру или число")
+        self.__money += m
+
+
+    def withdraw_money(self,o):
+        if o < 0:
+            print("нельзя снимать отрицательное значение")
+            return" "
+        if self.__money - o < 0:
+            print("недостаточно средств")
+            return" "
+        self.__money -= o
+
+
+    @classmethod
+    def show_total(cls):
+        print(f"В игре {cls.game} {cls.number_of_users} игроков")
+
+
+class CloneFactory:
+    factory_name = "Камино"
+    clones_created = 500
+    commander_name = "Коди"
+
+    @classmethod
+    def show_factory_info(cls):
+        print(f"Фабрика: {cls.factory_name}")
+        print(f"Создано клонов: {cls.clones_created}")
+        print(f"Командир: {cls.commander_name}")
+
+    @classmethod
+    def create_batch(cls, amount):
+        if amount > 0:
+            cls.clones_created += amount
+
+    @classmethod
+    def change_commander(cls, new_commander):
+        cls.commander_name = new_commander
+
+
+class Droid:
+    def __init__(self, name, model, energy):
+        if not 0 <= energy <= 100:
+            raise ValueError("Энергия должна быть в диапазоне от 0 до 100")
+        self.name = name
+        self.model = model
+        self.energy = energy
+
+    @classmethod
+    def from_string(cls, data):
+        name, model, energy = data.split(";")
+        return cls(name, model, int(energy))
+
+    @classmethod
+    def beginner_droid(cls, name):
+        return cls(name, "учебный", 50)
+
+    @staticmethod
+    def check_energy(energy):
+        if energy < 30:
+            return "Низкий заряд"
+        elif energy <= 70:
+            return "Нормальный заряд"
+        else:
+            return "Высокий заряд"
+
+    def __str__(self):
+        return f"Дроид {self.name} | Модель: {self.model} | Энергия: {self.energy}"
+
+
 if __name__ == '__main__':
-    print(poisc(["камера","hfjfg","hdydy"]))
+    droid1 = Droid("RX-7", "разведчик", 80)
+    droid2 = Droid.from_string("BX-15;боевой;90")
+    droid3 = Droid.from_string("MT-4;ремонтный;25")
+    droid4 = Droid.beginner_droid("TR-10")
+    print(droid1)
+    print(droid2)
+    print(droid3)
+    print(droid4)
+
+
