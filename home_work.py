@@ -6,6 +6,9 @@ from fontTools.misc.cython import returns
 from openpyxl.utils import coordinate_to_tuple
 from copy import deepcopy
 from random import randint
+from abc import ABC,abstractmethod
+from math import pi
+from dataclasses import dataclass
 
 
 def check_even(number: int):
@@ -914,14 +917,607 @@ class Droid:
         return f"Дроид {self.name} | Модель: {self.model} | Энергия: {self.energy}"
 
 
+class Coordinates:
+    def __init__(self,x,y,z):
+        self.x = x
+        self.y = y
+        self.z = z
+
+
+    def __eq__(self, other):
+        return self.x  == other.x and self.y == other.y and self.z == other.z
+
+
+    def __add__(self, other):
+        return Coordinates(self.x + other.x, self.y + other.y, self.z + other.z)
+
+
+    def __str__(self):
+        return f"x: {self.x}, y: {self.y}, z: {self.z}"
+
+class Playlist:
+    def __init__(self):
+        self.songs = []
+
+
+    def add_song(self):
+        self.songs.append(input("Введите песню которую хотите добавить: "))
+
+
+    def __len__(self):
+        return len(self.songs)
+
+
+class Spaceship:
+    def __init__(self, name:str, crew:list, fuel:int=100):
+        self.name = name
+        self.crew = crew
+        self.fuel = fuel
+
+    @property
+    def fuel(self):
+        return self.__fuel
+
+    @fuel.setter
+    def fuel(self, value):
+        if 0 <= value <= 100:
+            self.__fuel = value
+        return
+
+    def add_crew(self, member):
+        if member not in self.crew:
+            self.crew.append(member)
+
+    def remove_crew(self, member):
+        if member in self.crew:
+            self.crew.remove(member)
+
+    def fly(self, distance):
+        fuel_needed = distance / 10 * 5
+        if fuel_needed > self.fuel:
+            print("Недостаточно топлива для полёта!")
+            return
+        self.fuel -= fuel_needed
+
+    def __len__(self):
+        return len(self.crew)
+
+    def __str__(self):
+        return f"Корабль: {self.name} | Экипаж: {len(self.crew)} | Топливо: {self.fuel}"
+
+    def __eq__(self, other):
+        return len(self.crew) == len(other.crew) and self.fuel == other.fuel
+
+    @classmethod
+    def empty_ship(cls, name):
+        return cls(name, crew=[], fuel=100)
+
+
+class CardCollection:
+    def __init__(self, owner, cards):
+        self.owner = owner
+        self.cards = cards
+
+    def add_card(self, card):
+        if card not in self.cards:
+            self.cards.append(card)
+
+    def remove_card(self, card):
+        if card in self.cards:
+            self.cards.remove(card)
+
+    def has_card(self, card):
+        return card in self.cards
+
+    def __len__(self):
+        return len(self.cards)
+
+    def __str__(self):
+        return f"Владелец: {self.owner} | Карточек: {len(self.cards)} | {self.cards}"
+
+    def __eq__(self, other):
+        return len(self.cards) == len(other.cards)
+
+    def __add__(self, other):
+        merged = []
+        for card in self.cards + other.cards:
+            if card not in merged:
+                merged.append(card)
+        return CardCollection("Общая коллекция", merged)
+
+    @staticmethod
+    def valid_card_name(name):
+        return len(name) >= 3
+
+
+class Employee:
+    def __init__(self,name,salary):
+        self.name = name
+        self.salary = salary
+
+
+    def show_info(self):
+        print(self.name,self.salary)
+
+
+class Manager(Employee):
+    def hold_meeting(self):
+        print(self.name, "проводит встречу")
+
+
+class Developer(Employee):
+    def __init__(self,name,salary,language):
+        super().__init__(name,salary)
+        self.language = language
+
+
+    def write_code(self):
+        print(self.name, "пишет код на языке программирования", self.language)
+
+
+
+
+
+class Animal:
+    def __init__(self,name):
+        self.name = name
+
+
+    def speak(self):
+        print(self.name, "издаёт звук")
+
+class Cat(Animal):
+    def speak(self):
+        print(self.name, "Мяяяяяяяяяяяу")
+
+
+class Dog(Animal):
+    def speak(self):
+        print(self.name, "Гав гав")
+
+
+class Hero:
+    def __init__(self, name: str, health: int, max_health: int, power: int) -> None:
+        self.name: str = name
+        self.max_health: int = max_health
+        self.power: int = power
+        self.__health: int = health
+
+    @property
+    def health(self):
+        return self.__health
+
+    @health.setter
+    def health(self, value: int):
+        if value < 0:
+            self.__health = 0
+        elif value > self.max_health:
+            self.__health = self.max_health
+        else:
+            self.__health = value
+
+    def attack(self) -> int:
+        return self.power
+
+    def take_damage(self, damage: int):
+        self.health -= damage
+
+    def heal(self, amount: int):
+        if self.health == 0:
+            print(f"{self.name} побеждён — лечить нельзя!")
+            return
+        self.health += amount
+
+    def is_alive(self):
+        return self.health > 0
+
+    def hit(self, target: "Hero"):
+        if not self.is_alive():
+            print(f"{self.name} побеждён и не может атаковать!")
+            return
+        damage: int = self.attack()
+        target.take_damage(damage)
+
+    def show_info(self):
+        print(self)
+
+    def __str__(self):
+        return (f"Имя: {self.name}\n"
+                f"Здоровье: {self.health} / {self.max_health}\n"
+                f"Сила: {self.power}")
+
+
+class Mage(Hero):
+    def __init__(self, name: str, health: int, max_health: int, power: int,mana: int, max_mana: int):
+        super().__init__(name, health, max_health, power)
+        self.max_mana: int = max_mana
+        self.__mana: int = mana
+
+    @property
+    def mana(self):
+        return self.__mana
+
+    @mana.setter
+    def mana(self, value: int):
+        if value < 0:
+            self.__mana = 0
+        elif value > self.max_mana:
+            self.__mana = self.max_mana
+        else:
+            self.__mana = value
+
+    def cast_spell(self):
+        if self.mana < 25:
+            print("Недостаточно маны")
+            return 0
+        self.mana -= 25
+        return self.power * 2
+
+    def restore_mana(self, amount: int):
+        self.mana += amount
+
+    def attack(self):
+        return self.power // 2
+
+    def __str__(self):
+        return super().__str__() + f"\nМана: {self.mana} / {self.max_mana}"
+
+
+class Warrior(Hero):
+    def __init__(self, name: str, health: int, max_health: int, power: int,armor: int):
+        super().__init__(name, health, max_health, power)
+        self.armor: int = armor
+        self.__rage: int = 0
+
+    @property
+    def rage(self):
+        return self.__rage
+
+    @rage.setter
+    def rage(self, value: int):
+        if value < 0:
+            self.__rage = 0
+        elif value > 100:
+            self.__rage = 100
+        else:
+            self.__rage = value
+
+    def take_damage(self, damage: int):
+        real_damage: int = damage - self.armor
+        if real_damage < 0:
+            real_damage = 0
+        self.health -= real_damage
+        self.rage += 10
+
+    def attack(self):
+        damage: int = self.power + self.rage // 5
+        self.rage -= 10
+        return damage
+
+    def power_attack(self):
+        if self.rage < 30:
+            return 0
+        damage: int = self.power * 2
+        self.rage -= 30
+        return damage
+
+    def __str__(self):
+        return super().__str__()+ f"\nБроня: {self.armor}\nЯрость: {self.rage}"
+
+
+
+def find_two(numbers: list, target: int):
+    seen = {}
+    for i, number in enumerate(numbers):
+        need = target - number
+        if need in seen:
+            return [seen[need], i]
+        seen[number] = i
+
+
+class Parent:
+    def __init__(self,y):
+        self.__y = y
+
+
+class Chile(Parent):
+    @property
+    def show_info(self):
+        return self.__y
+
+
+class Dog2:
+    def speak(self):
+        print("гав")
+
+
+class Cat2:
+    def speak(self):
+        print("мяу")
+
+
+class Cow:
+    def speak(self):
+        print("му")
+
+
+class FileLogger:
+    def log(self,message):
+        print("Запись в файл:", message)
+
+
+class ConsoleLogger:
+    def log(self,message):
+        print("Консоль:", message)
+
+
+def save_message(logger,message):
+    logger.log(message)
+
+
+class Robot:
+    def __init__(self, name: str, pieces: int, energy: int):
+        self.name = name
+        self.pieces = pieces
+        self.energy = energy  # сработает сеттер с проверкой инварианта
+        self.completed_tasks = 0
+
+    @property
+    def energy(self):
+        return self.__energy
+
+    @energy.setter
+    def energy(self, value):
+        if value < 0:
+            self.__energy = 0
+        elif value > 100:
+            self.__energy = 100
+        else:
+            self.__energy = value
+
+    def work(self) -> str:
+        self.energy -= 10
+        self.completed_tasks += 1
+        return f"{self.name} выполнил задание"
+
+    def charge(self, amount):
+        self.energy += amount
+
+    def __str__(self):
+        return f"{self.name} | Энергия: {self.energy} | Заданий: {self.completed_tasks}"
+
+    def __len__(self):
+        return self.pieces
+
+    def __eq__(self, other):
+        return self.pieces == other.pieces
+
+    @staticmethod
+    def calculate_build_time(pieces, speed):
+        if pieces <= 0 or speed <= 0:
+            return None
+        return pieces / speed
+
+    def __add__(self, other):
+        return Robot(f"{self.name}+{other.name}",
+                self.pieces + other.pieces,
+            (self.energy + other.energy) / 2)
+
+
+
+class BuilderRobot(Robot):
+    def __init__(self, name, pieces, energy, building_speed):
+        super().__init__(name, pieces, energy)
+        self.building_speed = building_speed
+
+    def work(self):
+        if self.energy < 20:
+            return "Недостаточно энергии"
+        self.energy -= 20
+        self.completed_tasks += 1
+        return f"Установлено деталей: {self.building_speed}"
+
+
+class ExplorerRobot(Robot):
+    def __init__(self, name, pieces, energy):
+        super().__init__(name, pieces, energy)
+        self.distance = 0
+
+    def work(self):
+        if self.energy < 15:
+            return "Недостаточно энергии"
+        self.energy -= 15
+        self.completed_tasks += 1
+        self.distance += 50
+        return f"Пройдено всего: {self.distance} м"
+
+
+class CargoRobot(Robot):
+    def __init__(self, name, pieces, energy, capacity):
+        super().__init__(name, pieces, energy)
+        self.capacity = capacity
+
+    def work(self):
+        if self.energy < 25:
+            return "Недостаточно энергии"
+        self.energy -= 25
+        self.completed_tasks += 1
+        return f"Перевезено деталей: {self.capacity}"
+
+
+def start_work(robots, rounds):
+    for round_num in range(1, rounds + 1):
+        print(f"Раунд {round_num}:")
+        for robot in robots:
+            print(f"{robot.name}: {robot.work()}")
+
+
+class CoffeeCar:
+    def _heat_water(self):
+        print("нагреваем воду")
+
+
+    def _prepare_coffee(self):
+        print("готовим кофе")
+
+
+    def make_coffee(self):
+        self._heat_water()
+        self._prepare_coffee()
+
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        pass
+
+
+class Rectangle(Shape):
+    def __init__(self,a,b):
+        self.a = a
+        self.b = b
+
+
+    def area(self):
+        return self.a * self.b
+
+
+class Circle(Shape):
+    def __init__(self,r):
+        self.r = r
+
+
+    def area(self):
+        return pi * (self.r ** 2)
+
+
+class Resource(ABC):
+    def __init__(self, name, amount):
+        self.name = name
+        self.amount = amount
+
+    @abstractmethod
+    def smelt(self):
+        pass
+
+    @abstractmethod
+    def get_smelt_time(self):
+        pass
+
+    def __str__(self):
+        return f"{self.name}: {self.amount} шт."
+
+class IronOre(Resource):
+    def smelt(self):
+        return f"Получено железных слитков: {self.amount}"
+
+    def get_smelt_time(self):
+        return self.amount * 10
+
+class Sand(Resource):
+    def smelt(self):
+        return f"Получено блоков стекла: {self.amount}"
+
+    def get_smelt_time(self):
+        return self.amount * 5
+
+class GoldOre(Resource):
+    def smelt(self):
+        return f"Получено золотых слитков: {self.amount}"
+
+    def get_smelt_time(self):
+        return self.amount * 15
+
+
+def start_smelting(resources):
+    total_time = 0
+    for resource in resources:
+        print(resource)
+        smelt_result = resource.smelt()
+        print(smelt_result)
+        time_taken = resource.get_smelt_time()
+        print(f"Время: {time_taken} сек.\n")
+        total_time += time_taken
+    return total_time
+
+
+class Engine:
+    def __init__(self,power):
+        self.power = power
+
+
+    def start(self):
+        print("двигатель запущен",self.power)
+
+
+class Car:
+    def __init__(self,brand,engine):
+        self.brand = brand
+        self.engine = engine
+
+
+    def start(self):
+        print("запускаем автомобиль",self.brand)
+        self.engine.start()
+
+
+class Printer:
+    def start(self):
+        print("принтер запущен")
+
+
+    def print_document(self):
+        print("печатаем документы")
+
+
+class Scaner:
+    def start(self):
+        print("сканер запущен")
+
+
+    def scan_document(self):
+        print("сканируем документы")
+
+
+class Device(Scaner,Printer):
+    pass
+
+
+class A:
+    def hello(self):
+        print("A")
+
+
+class B(A):
+    def hello(self):
+        print("B")
+        super().hello()
+
+
+class C(B):
+    def hello(self):
+        print("C")
+        super().hello()
+
+
+class Point:
+    def __init__(self,x,y,z):
+        self.x = x
+        self.y = y
+        self.z = z
+
+
+    def __repr__(self):
+        return f"x = {self.x},y = {self.y},z = {self.z}"
+
+@dataclass
+class Point_MINECRAFT:
+    x:int
+    y:int
+    z:int
+
+
 if __name__ == '__main__':
-    droid1 = Droid("RX-7", "разведчик", 80)
-    droid2 = Droid.from_string("BX-15;боевой;90")
-    droid3 = Droid.from_string("MT-4;ремонтный;25")
-    droid4 = Droid.beginner_droid("TR-10")
-    print(droid1)
-    print(droid2)
-    print(droid3)
-    print(droid4)
-
-
+    c = C()
+    c.hello()
+    print(C.mro())
