@@ -200,10 +200,10 @@ class GameMap:
 
         # рамка из символов для наглядности
         border = "#" * (self.size + 2)
-        lines = [border]
+        lines = [' '.join(border)]
         for row in grid:
-            lines.append("#" + "".join(row) + "#")
-        lines.append(border)
+            lines.append("# " + " ".join(row) + " #")
+        lines.append(' '.join(border))
 
         print("\n".join(lines))
         print("Легенда: @ — вы, G — золото, g — гоблин, s — скелет, o — орк, . — пусто")
@@ -256,8 +256,8 @@ class Game:
                 self.finish("Победа")
                 return
 
-            self.hint_direction()
             self.game_map.render()
+            self.hint_direction()
 
     def check_cell(self):
         """Проверяем содержимое новой клетки: золото или враг."""
